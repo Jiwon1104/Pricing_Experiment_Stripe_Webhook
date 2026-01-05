@@ -28,15 +28,18 @@ Stripe
   └─ invoice.paid webhook ───────▶ API Gateway ─▶ Webhook Lambda
                                      ├─ DynamoDB: ProcessedEvents (idempotency lock by stripeEvent.id, TTL)
                                      └─ DynamoDB: Purchases
+``` 
 
----
 
 ## Key highlights
+``` text
 	•	Stripe webhook correctness: purchase is recorded only when invoice.paid arrives (server-to-server confirmation).
 	•	Idempotency (event-level dedupe): webhook retries are safe using stripeEvent.id stored in ProcessedEvents with TTL.
 	•	Serverless AWS stack: API Gateway + Lambda + DynamoDB provisioned via CDK.
+``` 
 
-* Idempotency demo (3 steps)
+## Idempotency demo (3 steps)
+``` text
 	1.	First delivery of the same Stripe event
 → Response: {"received": true, "saved": true, "deduped": false}
 → DynamoDB: ProcessedEvents + Purchases both written once
@@ -47,4 +50,14 @@ Stripe
 
 	3.	Verify in CloudWatch logs
 → WEBHOOK_RECEIVED { type: 'invoice.paid', stripe_event_id: 'evt_...' }
+```
+
+
+## Tech stack
+``` text
+	•	AWS: CDK, API Gateway, Lambda (Node.js 20), DynamoDB, CloudWatch
+	•	Payments: Stripe Checkout (subscription) + Stripe Webhook (invoice.paid)
+	•	Frontend: Next.js / React
+```
+
 
